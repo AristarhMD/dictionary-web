@@ -1,7 +1,7 @@
 export default function Meaning({ data }) {
   return (
     <div className="flex flex-col gap-8 md:gap-10 w-full">
-      <p className="preset-4-m md:preset-2  text-n8n0 relative after:absolute after:content-[''] after:h-px after:w-[81%] after:bg-neutral-700 after:top-1/2 after:translate-y-1/2 after:right-0 after:-z-1">
+      <p className="preset-4-m md:preset-2  text-n8n0 relative after:absolute after:content-[''] after:h-px after:w-[81%] after:md:w-[89.25%] after:bg-neutral-700 after:top-1/2 after:translate-y-1/2 after:right-0 after:-z-1">
         {data.partOfSpeech}
       </p>
 

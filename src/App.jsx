@@ -25,7 +25,8 @@ function App() {
   const [theme, setTheme] = useState(initialTheme);
   const [font, setFont] = useState(initialFont);
   const [word, setWord] = useState(null);
-  const [definition, setDefinition] = useState("");
+  const [definition, setDefinition] = useState(null);
+  const [errorFetch, setErrorFetch] = useState("");
   const [errrForm, setErrorForm] = useState(false);
 
   useEffect(() => {
@@ -42,13 +43,25 @@ function App() {
     if (!word) return;
 
     const gettingDeff = async (word) => {
-      const res = await fetch(
-        `https://api.dictionaryapi.dev/api/v2/entries/en/${word}`,
-      );
+      try {
+        setErrorFetch("");
+        const res = await fetch(
+          `https://api.dictionaryapi.dev/api/v2/entries/en/${word}`,
+        );
 
-      const data = await res.json();
+        if (!res.ok) {
+          throw new Error(
+            "Sorry pal, we couldn't find definitions for the word you were looking for. You can try the search again at later time or head to the web instead.",
+          );
+        }
 
-      setDefinition(data[0]);
+        const data = await res.json();
+
+        setDefinition(data[0]);
+      } catch (error) {
+        setErrorFetch(error.message || "Something went wrong.");
+        setDefinition(null);
+      }
     };
 
     gettingDeff(word);
@@ -74,12 +87,13 @@ function App() {
 
     if (value === word) return;
 
+    e.target.word.value = "";
     setErrorForm(false);
     setWord(value);
   };
 
   return (
-    <main className="w-[87.2%] md:w-[89.71%] max-w-184 mx-auto mt-6 mb-16.5">
+    <main className="w-[87.2%] md:w-[89.71%] max-w-184 mx-auto mt-6 md:mt-14.5 mb-16.5 md:mb-26">
       <header className="flex items-center gap-4 md:gap-6 mb-6 md:mb-14">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -220,7 +234,19 @@ function App() {
           </svg>
         </button>
       </form>
-      {definition ? (
+      {errorFetch && (
+        <section className="mt-16 md:mt-32">
+          <div className="text-center">
+            <p className="mb-5 md:mb-12 text-6xl">😕</p>
+            <p className="preset-3-bold text-n8n0 mb-3 md:mb-5">
+              No Definitions Found
+            </p>
+            <p className="preset-4-regular text-neutral-500">{errorFetch}</p>
+          </div>
+        </section>
+      )}
+
+      {definition && (
         <>
           <section className="flex justify-between items-center">
             <p className="preset-1-m md:preset-1 text-n8n0 flex flex-col gap-2">
@@ -260,9 +286,36 @@ function App() {
               <Meaning key={idx} data={meaning} />
             ))}
           </section>
+
+          <section className="pt-8 md:pt-5 mt-8 md:mt-12 border-t border-n2n7">
+            <a
+              className="flex flex-col md:flex-row gap-1.5 md:gap-5 preset-7-regular underline text-neutral-500 focus:focus-ring focus:rounded-10"
+              href={definition.sourceUrls}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Source
+              <span className="text-n8n0 flex items-center gap-2.5">
+                {definition.sourceUrls}
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                >
+                  <path
+                    fill="none"
+                    stroke="#838383"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.5"
+                    d="M6.09 3.545H2.456A1.455 1.455 0 0 0 1 5v6.545A1.455 1.455 0 0 0 2.455 13H9a1.455 1.455 0 0 0 1.455-1.455V7.91m-5.091.727 7.272-7.272m0 0H9m3.636 0V5"
+                  />
+                </svg>
+              </span>
+            </a>
+          </section>
         </>
-      ) : (
-        <h1>Test</h1>
       )}
     </main>
   );
