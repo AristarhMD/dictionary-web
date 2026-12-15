@@ -1,13 +1,12 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 
 const THEME_KEY = "theme";
+const FONT_KEY = "font";
 const DEFAULT_THEME = "light";
 
 function initialTheme() {
   const saved = localStorage.getItem(THEME_KEY);
   if (saved) return saved;
-
-  console.log(window.matchMedia?.("(prefers-color-scheme:dark)").matches);
   if (window.matchMedia?.("(prefers-color-scheme:dark)").matches) {
     return "dark";
   }
@@ -15,27 +14,38 @@ function initialTheme() {
   return DEFAULT_THEME;
 }
 
+function initialFont() {
+  const saved = localStorage.getItem(FONT_KEY);
+
+  return saved ? saved : "sans";
+}
+
 function App() {
   const [theme, setTheme] = useState(initialTheme);
+  const [font, setFont] = useState(initialFont);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
+  useEffect(() => {
+    document.documentElement.setAttribute("data-font", font);
+    localStorage.setItem(FONT_KEY, font);
+  }, [font]);
+
   const handleToggleTheme = () => {
-    if (theme === "dark") {
-      setTheme("light");
-      localStorage.setItem(DEFAULT_THEME, "light");
-    } else {
-      setTheme("dark");
-      localStorage.setItem(DEFAULT_THEME, "dark");
-    }
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  };
+
+  const handlerTogglerFonts = (e) => {
+    const font = e.target.dataset.font;
+    setFont(font);
   };
 
   return (
-    <main className="w-[87.2%] mx-auto mt-6 mb-16.5">
-      <header className="flex items-center gap-4">
+    <main className="w-[87.2%] md:w-[89.71%] max-w-184 mx-auto mt-6 mb-16.5">
+      <header className="flex items-center gap-4 md:gap-6 mb-6 md:mb-14">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="34"
@@ -55,8 +65,9 @@ function App() {
           </g>
         </svg>
 
+        {/* Font toggler */}
         <div className="relative ml-auto cursor-pointer group ">
-          <p className="flex items-center gap-4">
+          <p className="flex items-center gap-4 text-n8n0 preset-7-bold md:preset-4-bold ">
             Sans Serif
             <span>
               <svg
@@ -64,44 +75,68 @@ function App() {
                 width="14"
                 height="8"
                 viewBox="0 0 14 8"
-                className={`${theme === "dark" ? "stroke-purple-500" : "stroke-neutral-500"} `}
+                className="stroke-purple-500"
               >
                 <path fill="none" strokeWidth="1.5" d="m1 1 6 6 6-6" />
               </svg>
             </span>
           </p>
-          <div className="absolute hidden group-hover:flex flex-col gap-4 py-6 px-4 w-30.5 bg-n0n9 shadow-font rounded-16 right-0 top-full">
-            <p className="cursoir-pointer hover:text-purple-500">Sans Serif</p>
-            <p className="cursoir-pointer hover:text-purple-500">Serif</p>
-            <p className="cursoir-pointer hover:text-purple-500">Mono</p>
+          {/* Hidden menu for font toggler */}
+          <div className="absolute hidden group-hover:block w-full h-full">
+            <div className="absolute flex flex-col gap-4 py-6 px-4 md:p-6 w-30.5 md:w-45.75 bg-n0n9 shadow-font rounded-16 right-0 top-0 mt-2.5 preset-7-bold md:preset-4-bold">
+              <p
+                className="cursoir-pointer hover:text-purple-500 font-sans"
+                data-font="sans"
+                onClick={handlerTogglerFonts}
+              >
+                Sans Serif
+              </p>
+              <p
+                className="cursoir-pointer hover:text-purple-500 font-serif"
+                data-font="serif"
+                onClick={handlerTogglerFonts}
+              >
+                Serif
+              </p>
+              <p
+                className="cursoir-pointer hover:text-purple-500 font-mono"
+                data-font="mono"
+                onClick={handlerTogglerFonts}
+              >
+                Mono
+              </p>
+            </div>
           </div>
         </div>
-
+        {/* Divider */}
         <span className="w-px h-8 bg-neutral-200"></span>
 
-        <div className=" flex items-center gap-2.5">
+        {/* Theme Toggler */}
+        <div className=" flex items-center gap-2.5 md:gap-5">
+          <input
+            type="checkbox"
+            name="themeToggler"
+            id="themeToggler"
+            className="peer opacity-0 absolute -z-1 cursor-pointer"
+            checked={theme === "dark"}
+            onChange={handleToggleTheme}
+          />
+
           <label
             htmlFor="themeToggler"
-            className=" w-10 h-5 p-0.75 rounded-10 bg-n5p5 cursor-pointer relative after:toggler"
-          >
-            <input
-              type="checkbox"
-              name="themeToggler"
-              id="themeToggler"
-              className="opacity-0 absolute -z-1 cursor-pointer"
-              onClick={handleToggleTheme}
-            />
-          </label>
+            className=" w-10 h-5 p-0.75 rounded-10 bg-n5p5 cursor-pointer relative after:toggler  peer-checked:after:translate-x-5 peer-focus:ring-offset-2 
+            peer-focus:ring-offset-wd peer-focus:ring-2 peer-focus:ring-n5p5 peer-focus:outline-none"
+          ></label>
 
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="22"
             height="22"
             viewBox="0 0 22 22"
+            className={`${theme === "light" ? "stroke-neutral-500" : "stroke-purple-500"}`}
           >
             <path
               fill="none"
-              stroke="#838383"
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeWidth="1.5"
