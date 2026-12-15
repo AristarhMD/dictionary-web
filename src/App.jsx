@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import Meaning from "./components/Meaning";
 
 const THEME_KEY = "theme";
 const FONT_KEY = "font";
@@ -23,6 +24,9 @@ function initialFont() {
 function App() {
   const [theme, setTheme] = useState(initialTheme);
   const [font, setFont] = useState(initialFont);
+  const [word, setWord] = useState(null);
+  const [definition, setDefinition] = useState("");
+  const [errrForm, setErrorForm] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -34,6 +38,22 @@ function App() {
     localStorage.setItem(FONT_KEY, font);
   }, [font]);
 
+  useEffect(() => {
+    if (!word) return;
+
+    const gettingDeff = async (word) => {
+      const res = await fetch(
+        `https://api.dictionaryapi.dev/api/v2/entries/en/${word}`,
+      );
+
+      const data = await res.json();
+
+      setDefinition(data[0]);
+    };
+
+    gettingDeff(word);
+  }, [word]);
+
   const handleToggleTheme = () => {
     setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   };
@@ -41,6 +61,21 @@ function App() {
   const handlerTogglerFonts = (e) => {
     const font = e.target.dataset.font;
     setFont(font);
+  };
+
+  const handleSubmitting = (e) => {
+    e.preventDefault();
+    const value = e.target.word.value.trim().toLowerCase();
+    if (value === "") {
+      setErrorForm(true);
+      e.target.word.value = "";
+      return;
+    }
+
+    if (value === word) return;
+
+    setErrorForm(false);
+    setWord(value);
   };
 
   return (
@@ -68,7 +103,11 @@ function App() {
         {/* Font toggler */}
         <div className="relative ml-auto cursor-pointer group ">
           <p className="flex items-center gap-4 text-n8n0 preset-7-bold md:preset-4-bold ">
-            Sans Serif
+            {font === "sans"
+              ? "Sans Serif"
+              : font === "serif"
+                ? "Serif"
+                : "Mono"}
             <span>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -82,8 +121,8 @@ function App() {
             </span>
           </p>
           {/* Hidden menu for font toggler */}
-          <div className="absolute hidden group-hover:block w-full h-full">
-            <div className="absolute flex flex-col gap-4 py-6 px-4 md:p-6 w-30.5 md:w-45.75 bg-n0n9 shadow-font rounded-16 right-0 top-0 mt-2.5 preset-7-bold md:preset-4-bold">
+          <div className="absolute z-1 hidden group-hover:block w-full h-full">
+            <div className="absolute z-1 flex flex-col gap-4 py-6 px-4 md:p-6 w-30.5 md:w-45.75 bg-n0n9 shadow-font rounded-16 right-0 top-0 mt-2.5 preset-7-bold md:preset-4-bold">
               <p
                 className="cursoir-pointer hover:text-purple-500 font-sans"
                 data-font="sans"
@@ -124,8 +163,7 @@ function App() {
 
           <label
             htmlFor="themeToggler"
-            className=" w-10 h-5 p-0.75 rounded-10 bg-n5p5 cursor-pointer relative after:toggler  peer-checked:after:translate-x-5 peer-focus:ring-offset-2 
-            peer-focus:ring-offset-wd peer-focus:ring-2 peer-focus:ring-n5p5 peer-focus:outline-none"
+            className=" w-10 h-5 p-0.75 rounded-10 bg-n5p5 cursor-pointer relative after:toggler  peer-checked:after:translate-x-5 peer-focus:focus-ring"
           ></label>
 
           <svg
@@ -145,6 +183,87 @@ function App() {
           </svg>
         </div>
       </header>
+
+      <form
+        className="cursor-pointer relative flex flex-col gap-2 mb-5.5 md:mb-12"
+        onSubmit={handleSubmitting}
+      >
+        <input
+          type="text"
+          name="word"
+          id="word"
+          aria-invalid={errrForm}
+          className="peer w-full h-12 md:h-16.5 rounded-16 py-4 md:py-5 pl-6 pr-11 bg-n1n9 text-n8n0 preset-5-bold md:preset-3-bold placeholder:opacity-25 ring-inset ring-1 ring-wd active:ring-purple-500 focus:outline-none focus:ring-purple-500  aria-invalid:ring-red-500"
+          placeholder="Search for any word…"
+        />
+        {errrForm && (
+          <span className="preset-7-regular md:preset-3-regular text-red-500">
+            Whoops, can’t be empty…
+          </span>
+        )}
+        {/* Search button */}
+        <button className="absolute top-4 md:top-5.5 right-6 focus:focus-ring focus:rounded-full">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+          >
+            <path
+              fill="none"
+              stroke="#A445ED"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.5"
+              d="m12.663 12.663 3.887 3.887M1 7.664a6.665 6.665 0 1 0 13.33 0 6.665 6.665 0 0 0-13.33 0Z"
+            />
+          </svg>
+        </button>
+      </form>
+      {definition ? (
+        <>
+          <section className="flex justify-between items-center">
+            <p className="preset-1-m md:preset-1 text-n8n0 flex flex-col gap-2">
+              {definition.word}
+              <span className="preset-4-regular font-sans md:preset-2-sans  text-purple-500">
+                {definition.phonetic}
+              </span>
+            </p>
+            <button className="group cursor-pointer">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="75"
+                height="75"
+                viewBox="0 0 75 75"
+              >
+                <g fillRule="evenodd">
+                  <circle
+                    className="fill-purple-500 group-hover:opacity-100
+                group-active:opacity-100"
+                    cx="37.5"
+                    cy="37.5"
+                    r="37.5"
+                    opacity=".25"
+                  />
+                  <path
+                    className="fill-purple-500 group-hover:fill-neutral-0
+                group-active:fill-neutral-0"
+                    d="M29 27v21l21-10.5z"
+                  />
+                </g>
+              </svg>
+            </button>
+          </section>
+
+          <section className="mt-7 md:mt-10 flex flex-col items-start gap-8 md:gap-10">
+            {definition.meanings.map((meaning, idx) => (
+              <Meaning key={idx} data={meaning} />
+            ))}
+          </section>
+        </>
+      ) : (
+        <h1>Test</h1>
+      )}
     </main>
   );
 }
