@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Meaning from "./components/Meaning";
 
 const THEME_KEY = "theme";
@@ -22,6 +22,8 @@ function initialFont() {
 }
 
 function App() {
+  const dropdownRef = useRef(null);
+  const [openMenu, setOpenMenu] = useState(false);
   const [theme, setTheme] = useState(initialTheme);
   const [font, setFont] = useState(initialFont);
   const [word, setWord] = useState(null);
@@ -29,16 +31,31 @@ function App() {
   const [errorFetch, setErrorFetch] = useState("");
   const [errrForm, setErrorForm] = useState(false);
 
+  // Change of the theme
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
+  // Change of the font
   useEffect(() => {
     document.documentElement.setAttribute("data-font", font);
     localStorage.setItem(FONT_KEY, font);
   }, [font]);
 
+  // Pressing of the dropdown menu
+  useEffect(() => {
+    function handleClickOuside(e) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target))
+        setOpenMenu(false);
+    }
+
+    document.addEventListener("mousedown", handleClickOuside);
+
+    return () => document.removeEventListener("mousedown", handleClickOuside);
+  });
+
+  // Fetching data from the API
   useEffect(() => {
     if (!word) return;
 
@@ -74,6 +91,7 @@ function App() {
   const handlerTogglerFonts = (e) => {
     const font = e.target.dataset.font;
     setFont(font);
+    setOpenMenu(false);
   };
 
   const handleSubmitting = (e) => {
@@ -115,8 +133,11 @@ function App() {
         </svg>
 
         {/* Font toggler */}
-        <div className="relative ml-auto cursor-pointer group ">
-          <p className="flex items-center gap-4 text-n8n0 preset-7-bold md:preset-4-bold ">
+        <div className="relative ml-auto " ref={dropdownRef}>
+          <button
+            className="cursor-pointer flex items-center gap-4 text-n8n0 preset-7-bold md:preset-4-bold focus:focus-ring focus:rounded-xs "
+            onClick={() => setOpenMenu((prev) => !prev)}
+          >
             {font === "sans"
               ? "Sans Serif"
               : font === "serif"
@@ -133,33 +154,41 @@ function App() {
                 <path fill="none" strokeWidth="1.5" d="m1 1 6 6 6-6" />
               </svg>
             </span>
-          </p>
+          </button>
           {/* Hidden menu for font toggler */}
-          <div className="absolute z-1 hidden group-hover:block w-full h-full">
-            <div className="absolute z-1 flex flex-col gap-4 py-6 px-4 md:p-6 w-30.5 md:w-45.75 bg-n0n9 shadow-font rounded-16 right-0 top-0 mt-2.5 preset-7-bold md:preset-4-bold">
-              <p
-                className="cursoir-pointer hover:text-purple-500 font-sans"
-                data-font="sans"
-                onClick={handlerTogglerFonts}
-              >
-                Sans Serif
-              </p>
-              <p
-                className="cursoir-pointer hover:text-purple-500 font-serif"
-                data-font="serif"
-                onClick={handlerTogglerFonts}
-              >
-                Serif
-              </p>
-              <p
-                className="cursoir-pointer hover:text-purple-500 font-mono"
-                data-font="mono"
-                onClick={handlerTogglerFonts}
-              >
-                Mono
-              </p>
+          {openMenu && (
+            <div
+              className="absolute z-1 group-hover:block w-full h-full"
+              aria-label="Drop down"
+              aria-description="Drop down menu for fonts"
+              aria-expanded={openMenu}
+              aria-live="assertive"
+            >
+              <div className="absolute z-1 flex flex-col items-start gap-4 py-6 px-4 md:p-6 w-30.5 md:w-45.75 bg-n0n9 shadow-font rounded-16 right-0 top-0 mt-2.5 preset-7-bold md:preset-4-bold">
+                <button
+                  className="cursoir-pointer hover:text-purple-500 active:text-purple-500 font-sans focus:focus-ring focus:rounded-xs focus:ring-offset-n0n9"
+                  data-font="sans"
+                  onClick={handlerTogglerFonts}
+                >
+                  Sans Serif
+                </button>
+                <button
+                  className="cursoir-pointer hover:text-purple-500 active:text-purple-500 font-serif focus:focus-ring focus:rounded-xs focus:ring-offset-n0n9"
+                  data-font="serif"
+                  onClick={handlerTogglerFonts}
+                >
+                  Serif
+                </button>
+                <button
+                  className="cursoir-pointer hover:text-purple-500 active:text-purple-500 font-mono focus:focus-ring focus:rounded-xs focus:ring-offset-n0n9"
+                  data-font="mono"
+                  onClick={handlerTogglerFonts}
+                >
+                  Mono
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
         {/* Divider */}
         <span className="w-px h-8 bg-neutral-200"></span>
