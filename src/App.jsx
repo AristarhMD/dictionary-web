@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import Meaning from "./components/Meaning";
+import AudioButton from "./components/AudioButton";
 
 const THEME_KEY = "theme";
 const FONT_KEY = "font";
@@ -103,7 +104,9 @@ function App() {
       return;
     }
 
-    if (value === word) return;
+    if (value === word) {
+      e.target.word.value = "";
+    }
 
     e.target.word.value = "";
     setErrorForm(false);
@@ -112,6 +115,7 @@ function App() {
 
   return (
     <main className="w-[87.2%] md:w-[89.71%] max-w-184 mx-auto mt-6 md:mt-14.5 mb-16.5 md:mb-26">
+      {/* Header */}
       <header className="flex items-center gap-4 md:gap-6 mb-6 md:mb-14">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -166,21 +170,21 @@ function App() {
             >
               <div className="absolute z-1 flex flex-col items-start gap-4 py-6 px-4 md:p-6 w-30.5 md:w-45.75 bg-n0n9 shadow-font rounded-16 right-0 top-0 mt-2.5 preset-7-bold md:preset-4-bold">
                 <button
-                  className="cursoir-pointer hover:text-purple-500 active:text-purple-500 font-sans focus:focus-ring focus:rounded-xs focus:ring-offset-n0n9"
+                  className="cursor-pointer hover:text-purple-500 active:text-purple-500 font-sans focus:focus-ring focus:rounded-xs focus:ring-offset-n0n9"
                   data-font="sans"
                   onClick={handlerTogglerFonts}
                 >
                   Sans Serif
                 </button>
                 <button
-                  className="cursoir-pointer hover:text-purple-500 active:text-purple-500 font-serif focus:focus-ring focus:rounded-xs focus:ring-offset-n0n9"
+                  className="cursor-pointer hover:text-purple-500 active:text-purple-500 font-serif focus:focus-ring focus:rounded-xs focus:ring-offset-n0n9"
                   data-font="serif"
                   onClick={handlerTogglerFonts}
                 >
                   Serif
                 </button>
                 <button
-                  className="cursoir-pointer hover:text-purple-500 active:text-purple-500 font-mono focus:focus-ring focus:rounded-xs focus:ring-offset-n0n9"
+                  className="cursor-pointer hover:text-purple-500 active:text-purple-500 font-mono focus:focus-ring focus:rounded-xs focus:ring-offset-n0n9"
                   data-font="mono"
                   onClick={handlerTogglerFonts}
                 >
@@ -199,6 +203,8 @@ function App() {
             type="checkbox"
             name="themeToggler"
             id="themeToggler"
+            aria-label="Dark mode"
+            role="switch"
             className="peer opacity-0 absolute -z-1 cursor-pointer"
             checked={theme === "dark"}
             onChange={handleToggleTheme}
@@ -227,10 +233,14 @@ function App() {
         </div>
       </header>
 
+      {/* Search Form */}
       <form
         className="cursor-pointer relative flex flex-col gap-2 mb-5.5 md:mb-12"
         onSubmit={handleSubmitting}
       >
+        <label htmlFor="word" className="sr-only">
+          Search for a word
+        </label>
         <input
           type="text"
           name="word"
@@ -245,8 +255,12 @@ function App() {
           </span>
         )}
         {/* Search button */}
-        <button className="absolute top-4 md:top-5.5 right-6 focus:focus-ring focus:rounded-full">
+        <button
+          className="absolute top-4 md:top-5.5 right-6 focus:focus-ring focus:rounded-full"
+          aria-label="Search"
+        >
           <svg
+            aria-hidden="true"
             xmlns="http://www.w3.org/2000/svg"
             width="18"
             height="18"
@@ -263,6 +277,8 @@ function App() {
           </svg>
         </button>
       </form>
+
+      {/* error case */}
       {errorFetch && (
         <section className="mt-16 md:mt-32">
           <div className="text-center">
@@ -284,30 +300,10 @@ function App() {
                 {definition.phonetic}
               </span>
             </p>
-            <button className="group cursor-pointer">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="75"
-                height="75"
-                viewBox="0 0 75 75"
-              >
-                <g fillRule="evenodd">
-                  <circle
-                    className="fill-purple-500 group-hover:opacity-100
-                group-active:opacity-100"
-                    cx="37.5"
-                    cy="37.5"
-                    r="37.5"
-                    opacity=".25"
-                  />
-                  <path
-                    className="fill-purple-500 group-hover:fill-neutral-0
-                group-active:fill-neutral-0"
-                    d="M29 27v21l21-10.5z"
-                  />
-                </g>
-              </svg>
-            </button>
+            <AudioButton
+              audioPath={definition.phonetics}
+              word={definition.word}
+            />
           </section>
 
           <section className="mt-7 md:mt-10 flex flex-col items-start gap-8 md:gap-10">
